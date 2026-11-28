@@ -6,3 +6,20 @@
 .wlt-selected{background-color:var(--wlt-selected);color:var(--wlt-fg)}
 .wlt-focus:focus-visible{outline:2px solid var(--wlt-focus);outline-offset:2px}
 .wlt-success{color:var(--wlt-success)}.wlt-warning{color:var(--wlt-warning)}.wlt-danger{color:var(--wlt-danger)}
+/* Composants R02 — toujours opt-in, aucun sélecteur global. */
+.wlt-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px solid var(--wlt-border);border-radius:8px;background-color:var(--wlt-surface-raised);color:var(--wlt-fg);font:inherit;cursor:pointer}
+.wlt-btn:hover{background-color:var(--wlt-surface-hover)}.wlt-btn:focus-visible{outline:2px solid var(--wlt-focus);outline-offset:2px}.wlt-btn:disabled{opacity:.5;cursor:not-allowed}
+.wlt-btn.wlt-primary{background-color:var(--wlt-accent);color:var(--wlt-accent-contrast);border-color:var(--wlt-accent)}
+.wlt-btn.wlt-ghost{background-color:transparent;border-color:transparent}
+.wlt-btn.wlt-danger-btn{background-color:transparent;color:var(--wlt-danger);border-color:var(--wlt-danger)}
+.wlt-card{background-color:var(--wlt-surface);color:var(--wlt-fg);border:1px solid var(--wlt-border);border-radius:12px;padding:16px}
+.wlt-card.wlt-raised{background-color:var(--wlt-surface-raised)}
+.wlt-badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.8em;border:1px solid currentColor}
+.wlt-alert{padding:10px 14px;border-radius:8px;border:1px solid currentColor;border-left-width:4px;background-color:var(--wlt-surface)}
+.wlt-alert.wlt-success{color:var(--wlt-success)}.wlt-alert.wlt-warning{color:var(--wlt-warning)}.wlt-alert.wlt-danger{color:var(--wlt-danger)}.wlt-alert.wlt-info{color:var(--wlt-info)}
+.wlt-alert>*{color:var(--wlt-fg)}.wlt-alert>strong{color:inherit}
+.wlt-table{border-collapse:collapse;width:100%;color:var(--wlt-fg)}.wlt-table th,.wlt-table td{padding:8px 10px;border-bottom:1px solid var(--wlt-border);text-align:left}.wlt-table th{color:var(--wlt-fg-muted);font-weight:600}
+.wlt-table tr[aria-selected=true] td{background-color:var(--wlt-selected)}
+.wlt-tabs{display:flex;gap:4px;border-bottom:1px solid var(--wlt-border)}.wlt-tabs>*{padding:8px 12px;border:0;border-bottom:2px solid transparent;background:none;color:var(--wlt-fg-muted);font:inherit;cursor:pointer}
+.wlt-tabs>[aria-selected=true]{color:var(--wlt-fg);border-bottom-color:var(--wlt-accent)}
+.wlt-info{color:var(--wlt-info)}
