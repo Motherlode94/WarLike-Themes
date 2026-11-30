@@ -1,5 +1,5 @@
 import { THEMES, initializeTheme, applyTheme } from './src/theme.js';
-import { TOKEN_KEYS, deriveTheme, audit, wcag, themeToCss, slugify, isHex, fromHsl } from './src/color.js';
+import { TOKEN_KEYS, deriveTheme, audit, wcag, themeToCss, slugify, isHex, fromHsl, VISION, simulateTheme, statusGap, harmonies, invertBase, fixTheme, parseTheme, buildShare, parseShare, themeToScss, themeToDesignTokens } from './src/color.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); for (const k of kids) if (k != null) n.append(k); return n; };
@@ -62,23 +62,36 @@ const readSaved = () => { try { return JSON.parse(storage?.getItem(SAVED) || '[]
 function studio() {
   const base = { bg: $('stBg').value, fg: $('stFg').value, accent: $('stAccent').value };
   current = { ...deriveTheme(base), ...overrides };
-  setVars($('stPreview'), current);
+  const vision = $('stVision').value;
+  setVars($('stPreview'), vision ? simulateTheme(current, vision) : current);
+  $('stVisionNote').textContent = vision ? VISION[vision].label + ' simulée (approximation). Écart entre succès et erreur : ' + statusGap(current, vision).kept + ' % de l’écart habituel' + (statusGap(current, vision).close ? ' — écart réduit : ajoute toujours un libellé ou une icône.' : '.') : 'Aperçu en vision des couleurs habituelle.';
+  $('stHarmony').replaceChildren(...harmonies($('stAccent').value).map(h => { const b = el('button', { type: 'button', className: 'harmony', title: h.label + ' ' + h.color, ariaLabel: 'Accent ' + h.label + ' ' + h.color, onclick: () => { $('stAccent').value = h.color.toLowerCase(); delete overrides.accent; studio(); } }); b.style.backgroundColor = h.color; return b; }));
   const res = audit(current), ok = res.filter(r => r.ok).length;
   $('stScore').textContent = ok + '/' + res.length; $('stScore').className = 'wlt-badge ' + (ok === res.length ? 'wlt-success' : 'wlt-warning');
   $('stAudit').replaceChildren(auditTable(current));
   $('stTokens').replaceChildren(...TOKEN_KEYS.map(k => el('label', {}, el('span', { textContent: k }), Object.assign(el('input', { type: 'color', value: current[k].toLowerCase() }), { oninput: e => { overrides[k] = e.target.value.toUpperCase(); studio(); } }))));
   const id = slugify($('stName').value) || 'mon-theme';
-  $('stCode').textContent = themeToCss(id, current);
+  const format = $('stFormat').value;
+  $('stCode').textContent = format === 'json' ? JSON.stringify({ [id]: current }, null, 2) : format === 'scss' ? themeToScss(id, current) : format === 'tokens' ? themeToDesignTokens(id, current) : themeToCss(id, current);
   renderSaved();
 }
 for (const id of ['stBg', 'stFg', 'stAccent']) $(id).addEventListener('input', () => { overrides = {}; studio(); });
 $('stName').addEventListener('input', studio);
+for (const id of ['stVision', 'stFormat']) $(id).addEventListener('input', studio);
+$('stVision').append(...Object.entries(VISION).map(([v, d]) => new Option(d.label, v)));
+const setBase = b => { $('stBg').value = b.bg.toLowerCase(); $('stFg').value = b.fg.toLowerCase(); $('stAccent').value = b.accent.toLowerCase(); };
+$('stInvert').onclick = () => { setBase(invertBase({ bg: $('stBg').value, fg: $('stFg').value, accent: $('stAccent').value })); overrides = {}; studio(); $('stStatus').textContent = 'Variante ' + (current.scheme === 'dark' ? 'sombre' : 'claire') + ' générée à partir des mêmes teintes. Les jetons ajustés à la main ont été remis à zéro.'; };
+$('stFix').onclick = () => { const r = fixTheme(current); if (!r.changed.length) { $('stStatus').textContent = 'Aucun contraste à corriger (les bordures restent indicatives).'; return; } for (const k of r.changed) overrides[k] = r.theme[k]; studio(); $('stStatus').textContent = 'Jetons corrigés : ' + r.changed.join(', ') + '.'; };
+$('stImport').onclick = () => { let r; try { r = parseTheme($('stImportText').value); } catch (e) { $('stStatus').textContent = 'Import refusé : ' + e.message; return; }
+  setBase(r.theme); overrides = Object.fromEntries(Object.entries(r.theme)); if (r.name) $('stName').value = r.name; $('stImportText').value = ''; studio(); $('stStatus').textContent = 'Thème importé' + (r.name ? ' : ' + r.name : '') + '. Les 17 jetons sont repris tels quels.'; };
+$('stShare').onclick = () => { const { scheme, ...tokens } = overrides; const link = location.origin + location.pathname + '#' + buildShare({ name: $('stName').value.trim(), base: { bg: $('stBg').value, fg: $('stFg').value, accent: $('stAccent').value }, overrides: tokens }); copy(link, 'Lien de partage'); };
+$('stCopyCode').onclick = () => copy($('stCode').textContent, 'Code affiché');
 $('stRandom').onclick = () => { const h = Math.random() * 360, dark = Math.random() < .7;
   $('stBg').value = fromHsl([h, .25, dark ? .08 : .96]).toLowerCase(); $('stFg').value = fromHsl([h, .15, dark ? .92 : .12]).toLowerCase(); $('stAccent').value = fromHsl([(h + 150 + Math.random() * 60) % 360, .75, .58]).toLowerCase(); overrides = {}; studio(); };
 $('stApply').onclick = () => { setVars(root, current); $('stStatus').textContent = 'Thème appliqué au portail pour cette visite. Choisis un thème dans le menu pour revenir.'; };
 const exportJson = () => JSON.stringify({ [slugify($('stName').value) || 'mon-theme']: current }, null, 2);
 const copy = async (text, what) => { try { await navigator.clipboard.writeText(text); $('stStatus').textContent = what + ' copié.'; } catch { $('stStatus').textContent = 'Copie impossible : sélectionne le code ci-dessous.'; } };
-$('stCopyJson').onclick = () => copy(exportJson(), 'JSON'); $('stCopyCss').onclick = () => copy($('stCode').textContent, 'CSS');
+$('stCopyJson').onclick = () => copy(exportJson(), 'JSON'); $('stCopyCss').onclick = () => copy(themeToCss(slugify($('stName').value) || 'mon-theme', current), 'CSS');
 $('stDownload').onclick = () => { const a = el('a', { href: URL.createObjectURL(new Blob([exportJson()], { type: 'application/json' })), download: (slugify($('stName').value) || 'mon-theme') + '.json' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
 $('stSave').onclick = () => { const name = $('stName').value.trim() || 'Mon thème', list = readSaved().filter(t => t.name !== name);
   list.unshift({ name, base: { bg: $('stBg').value, fg: $('stFg').value, accent: $('stAccent').value }, overrides }); try { storage?.setItem(SAVED, JSON.stringify(list.slice(0, 12))); $('stStatus').textContent = '« ' + name + ' » enregistré dans ce navigateur.'; } catch { $('stStatus').textContent = 'Enregistrement impossible dans ce navigateur.'; } renderSaved(); };
@@ -90,10 +103,13 @@ function renderSaved() {
 
 // Navigation
 const pages = ['preview', 'compare', 'a11y', 'studio', 'tokens', 'apps', 'guide'];
-function route() { const id = pages.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'preview'; for (const p of pages) $(p).hidden = p !== id;
+function route() { const hash = location.hash.slice(1).split('?')[0], id = pages.includes(hash) ? hash : 'preview'; for (const p of pages) $(p).hidden = p !== id;
   for (const b of document.querySelectorAll('[data-page]')) { if (b.dataset.page === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); } }
 for (const b of document.querySelectorAll('[data-page]')) b.onclick = () => { location.hash = b.dataset.page; };
 window.addEventListener('hashchange', route);
 for (const t of document.querySelectorAll('.wlt-tabs [role=tab]')) t.onclick = () => { for (const x of t.parentElement.children) x.setAttribute('aria-selected', String(x === t)); };
 $('download').onclick = () => { if (!palettes[select.value]) return; const url = URL.createObjectURL(new Blob([JSON.stringify(palettes[select.value], null, 2)], { type: 'application/json' })); const a = el('a', { href: url, download: select.value + '.json' }); a.click(); URL.revokeObjectURL(url); };
-route(); load();
+// Un lien de partage (#studio?bg=…) remplit le studio à l'ouverture.
+const shared = parseShare(location.hash);
+if (shared) { setBase(shared.base); overrides = shared.overrides; if (shared.name) $('stName').value = shared.name; }
+route(); load().then(() => { if (shared) $('stStatus').textContent = 'Thème reçu par lien' + (shared.name ? ' : ' + shared.name : '') + '. Enregistre-le pour le garder dans ce navigateur.'; });

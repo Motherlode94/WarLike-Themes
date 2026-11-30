@@ -19,3 +19,15 @@ Preserve editor layout, canvases, plugin skins, media, accessibility settings an
 - **Applications** : registre filtrable avec compteurs par statut.
 
 `src/color.js` (contraste, mélange, HSL, `ensureContrast`, `deriveTheme`, `audit`, `themeToCss`) est couvert par `tests/color.test.mjs`. Audit actuel des palettes livrées : tout passe, sauf les bordures de `clean` (1,37 : 1, indicatif).
+
+## Studio (R03)
+
+- **Vision des couleurs** : aperçu simulé en protanopie, deutéranopie ou tritanopie, avec l'écart restant entre succès et erreur. Simulation approximative, qui ne remplace pas un test avec des personnes concernées ; l'export garde toujours les vraies couleurs.
+- **Accents proposés** : complémentaire, analogues et triade de l'accent choisi.
+- **Variante inverse** : version claire d'un thème sombre (ou l'inverse) à partir des mêmes teintes.
+- **Corriger les contrastes** : ajuste les jetons modifiés à la main qui ne passent plus l'audit (les bordures restent indicatives).
+- **Importer un thème** : JSON (`{ "nom": { … } }`, jetons seuls ou fichier `tokens/themes.json`) ou bloc CSS ; les 17 jetons sont exigés.
+- **Lien de partage** : le thème est encodé dans l'adresse (`#studio?bg=…`), sans serveur.
+- **Formats d'export** : CSS, JSON WarLike, variables SCSS, Design Tokens.
+
+Les six palettes livrées et `tokens/themes.json` ne sont pas modifiés. Ces fonctions de `src/color.js` sont couvertes par `tests/studio-tools.test.mjs`.
