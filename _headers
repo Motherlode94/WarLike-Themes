@@ -1,0 +1,6 @@
+# Portail WarLike Themes : seul le code de ce dépôt s'exécute, sans aucun script ni style écrit dans la page.
+# blob: sert à l'export des thèmes (téléchargement d'un fichier généré dans le navigateur).
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
