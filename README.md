@@ -31,3 +31,7 @@ Preserve editor layout, canvases, plugin skins, media, accessibility settings an
 - **Formats d'export** : CSS, JSON WarLike, variables SCSS, Design Tokens.
 
 Les six palettes livrées et `tokens/themes.json` ne sont pas modifiés. Ces fonctions de `src/color.js` sont couvertes par `tests/studio-tools.test.mjs`.
+
+## Sécurité du portail — version 1.0.1
+
+Le portail est servi avec une politique de sécurité stricte (`_headers`) : `script-src 'self'` et `style-src 'self'`, sans aucune exception. Il n'écrit donc ni script ni style dans la page ; `tests/policy.test.mjs` le vérifie. Les règles du dépôt sont dans `AGENTS.md`.
